@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trump Truth-O-Meter · PolitiFact Scorecard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d0d0d; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeIn 0.6s ease both; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const data = [
+      { label: "TRUE",          count: 36,  color: "#2ecc71", emoji: "✅" },
+      { label: "MOSTLY TRUE",   count: 86,  color: "#a8d672", emoji: "☑️" },
+      { label: "HALF TRUE",     count: 133, color: "#f0c040", emoji: "➡️" },
+      { label: "MOSTLY FALSE",  count: 217, color: "#e8844a", emoji: "❌" },
+      { label: "FALSE",         count: 453, color: "#e03e2d", emoji: "🚫" },
+      { label: "PANTS ON FIRE!",count: 222, color: "#8b0000", emoji: "🔥" },
+    ];
+
+    // ── UPDATE THIS DATE whenever you refresh the numbers ──
+    const LAST_UPDATED = "March 10, 2026";
+
+    const total = data.reduce((s, d) => s + d.count, 0);
+    const maxCount = Math.max(...data.map(d => d.count));
+
+    function App() {
+      const [animated, setAnimated] = useState(false);
+      const [hovered, setHovered]   = useState(null);
+
+      useEffect(() => {
+        const t = setTimeout(() => setAnimated(true), 150);
+        return () => clearTimeout(t);
+      }, []);
+
+      const summaryStats = [
+        {
+          label: "Accurate or Partially Accurate",
+          value: (((36 + 86 + 133) / total) * 100).toFixed(0) + "%",
+          color: "#a8d672",
+        },
+        {
+          label: "False or Mostly False",
+          value: (((217 + 453) / total) * 100).toFixed(0) + "%",
+          color: "#e03e2d",
+        },
+        {
+          label: "Pants on Fire",
+          value: ((222 / total) * 100).toFixed(0) + "%",
+          color: "#8b0000",
+        },
+      ];
+
+      return (
+        <div style={{
+          minHeight: "100vh",
+          background: "#0d0d0d",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "'Georgia','Times New Roman',serif",
+          padding: "40px 20px",
+        }}>
+          <div className="card" style={{
+            width: "100%",
+            maxWidth: 720,
+            background: "#111",
+            border: "1px solid #2a2a2a",
+            borderRadius: 4,
+            overflow: "hidden",
+            boxShadow: "0 30px 80px rgba(0,0,0,0.7)",
+          }}>
+
+            {/* ── HEADER ── */}
+            <div style={{
+              background: "#1a1a1a",
+              borderBottom: "3px solid #e03e2d",
+              padding: "28px 36px 22px",
+            }}>
+              <div style={{
+                fontSize: 10, letterSpacing: 5, color: "#e03e2d",
+                textTransform: "uppercase", fontFamily: "Arial,sans-serif",
+                marginBottom: 8, fontWeight: 700,
+              }}>
+                PolitiFact · Truth-O-Meter Scorecard
+              </div>
+              <h1 style={{
+                fontSize: 34, fontWeight: 700, color: "#f5f0e8",
+                lineHeight: 1.1, letterSpacing: "-0.5px",
+              }}>
+                Donald Trump
+              </h1>
+              <div style={{
+                fontSize: 13, color: "#888", marginTop: 6,
+                fontFamily: "Arial,sans-serif", fontStyle: "italic",
+              }}>
+                {total.toLocaleString()} fact-checks evaluated
+              </div>
+
+              {/* Timestamp badge */}
+              <div style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                marginTop: 10,
+                background: "#222",
+                border: "1px solid #333",
+                borderRadius: 3,
+                padding: "4px 10px",
+              }}>
+                <span style={{ fontSize: 11, color: "#e03e2d" }}>🕐</span>
+                <span style={{
+                  fontSize: 10, color: "#777",
+                  fontFamily: "Arial,sans-serif",
+                  letterSpacing: 1, textTransform: "uppercase",
+                }}>
+                  Data last updated: <strong style={{ color: "#aaa" }}>{LAST_UPDATED}</strong>
+                </span>
+              </div>
+            </div>
+
+            {/* ── BARS ── */}
+            <div style={{ padding: "30px 36px 36px" }}>
+              {data.map((item, i) => {
+                const pct      = (item.count / total) * 100;
+                const barWidth = animated ? (item.count / maxCount) * 100 : 0;
+                const isHov    = hovered === i;
+
+                return (
+                  <div
+                    key={item.label}
+                    onMouseEnter={() => setHovered(i)}
+                    onMouseLeave={() => setHovered(null)}
+                    style={{ marginBottom: i < data.length - 1 ? 18 : 0, cursor: "default" }}
+                  >
+                    <div style={{
+                      display: "flex", justifyContent: "space-between",
+                      alignItems: "baseline", marginBottom: 6,
+                    }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 14 }}>{item.emoji}</span>
+                        <span style={{
+                          fontFamily: "Arial,sans-serif", fontSize: 12,
+                          fontWeight: 700, letterSpacing: 2,
+                          color: isHov ? item.color : "#ccc",
+                          textTransform: "uppercase",
+                          transition: "color 0.2s",
+                        }}>
+                          {item.label}
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
+                        <span style={{ fontFamily: "Arial,sans-serif", fontSize: 11, color: "#555" }}>
+                          {pct.toFixed(1)}%
+                        </span>
+                        <span style={{
+                          fontFamily: "'Georgia',serif", fontSize: 20, fontWeight: 700,
+                          color: isHov ? item.color : "#e0d8cc",
+                          transition: "color 0.2s",
+                          minWidth: 42, textAlign: "right",
+                        }}>
+                          {item.count}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{
+                      height: 28, background: "#1e1e1e",
+                      borderRadius: 2, overflow: "hidden", position: "relative",
+                    }}>
+                      <div style={{
+                        height: "100%",
+                        width: `${barWidth}%`,
+                        background: item.color,
+                        borderRadius: 2,
+                        transition: `width 1s cubic-bezier(0.22,1,0.36,1) ${i * 80}ms`,
+                        opacity: isHov ? 1 : 0.85,
+                        position: "relative",
+                      }}>
+                        <div style={{
+                          position: "absolute", top: 0, left: 0, right: 0,
+                          height: "40%", background: "rgba(255,255,255,0.08)",
+                          pointerEvents: "none",
+                        }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Distribution bar */}
+              <div style={{ marginTop: 30 }}>
+                <div style={{
+                  fontSize: 10, letterSpacing: 3, color: "#555",
+                  fontFamily: "Arial,sans-serif", textTransform: "uppercase", marginBottom: 8,
+                }}>
+                  Distribution
+                </div>
+                <div style={{ display: "flex", height: 18, borderRadius: 2, overflow: "hidden" }}>
+                  {data.map((item, i) => (
+                    <div
+                      key={item.label}
+                      title={`${item.label}: ${item.count}`}
+                      style={{
+                        width: animated ? `${(item.count / total) * 100}%` : "0%",
+                        background: item.color,
+                        transition: `opacity 0.2s, width 1.2s cubic-bezier(0.22,1,0.36,1) ${i * 60}ms`,
+                        opacity: hovered === null || hovered === i ? 1 : 0.3,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Summary stats */}
+              <div style={{
+                marginTop: 28, paddingTop: 20, borderTop: "1px solid #222",
+                display: "flex", gap: 24, flexWrap: "wrap",
+              }}>
+                {summaryStats.map(stat => (
+                  <div key={stat.label}>
+                    <div style={{
+                      fontSize: 26, fontWeight: 700, color: stat.color,
+                      lineHeight: 1, fontFamily: "'Georgia',serif",
+                    }}>
+                      {stat.value}
+                    </div>
+                    <div style={{
+                      fontSize: 10, color: "#555", fontFamily: "Arial,sans-serif",
+                      marginTop: 4, maxWidth: 130, lineHeight: 1.3,
+                      textTransform: "uppercase", letterSpacing: 0.5,
+                    }}>
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── FOOTER ── */}
+            <div style={{
+              background: "#0d0d0d", borderTop: "1px solid #1e1e1e",
+              padding: "12px 36px",
+              display: "flex", justifyContent: "space-between", alignItems: "center",
+              flexWrap: "wrap", gap: 8,
+            }}>
+              <span style={{
+                fontFamily: "Arial,sans-serif", fontSize: 10,
+                color: "#444", letterSpacing: 1, textTransform: "uppercase",
+              }}>
+                Source: PolitiFact.com
+              </span>
+              <a
+                href="https://www.politifact.com/personalities/donald-trump/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  fontFamily: "Arial,sans-serif", fontSize: 10,
+                  color: "#555", letterSpacing: 1, textDecoration: "none",
+                }}
+              >
+                politifact.com/personalities/donald-trump ↗
+              </a>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
